@@ -4,12 +4,12 @@ Badges addon for ZonePractice Pro (ZPP). Players unlock badges from ZPP stats, e
 
 ## Where this repo sits
 
-This repo lives in the workspace folder `ZonePractice-Workspace/ZPP-Badges/`. Every addon is its own private repo in the `ZoneDevelopement` org (this one: `ZoneDevelopement/ZPP-Badges`, branch `master`). The core's gitignored `addons/ZPP-Badges` is a symlink here, so `deployToTestServers` still builds it.
+This repo lives in the workspace folder `ZonePractice-Workspace/ZPP-Badges/`. Every addon is its own private repo in the `ZoneDevelopement` org (this one: `ZoneDevelopement/ZPP-Badges`, branch `main`). The core's gitignored `addons/ZPP-Badges` is a symlink here, so `deployToTestServers` still builds it.
 
 ```
 ZonePractice-Workspace/
 ├── AGENTS.md                   workspace overview
-├── ZonePractice Pro/           ZPP plugin repo (branch dev, PRs to master); core/ implements the API
+├── ZonePractice Pro/           ZPP plugin repo (branch dev, PRs to main); core/ implements the API
 ├── ZPP-Api/                    ZonePracticePro-Api, separate repo (ZoneDevelopement/ZonePracticePro-Api)
 ├── ZPP-Backend/                private licensing backend
 ├── ZPP-Bots/                   bots addon
@@ -58,4 +58,4 @@ From the ZPP repo root, `./gradlew deployToTestServers` (or the IntelliJ `26.3_T
 
 ## Releasing
 
-Bump `version` in `build.gradle.kts` and push to `master`. `.github/workflows/release.yml` builds, creates the GitHub release `<version>` with the jar and git-cliff notes (`cliff.toml`), and commits `CHANGELOG.md` (pull afterwards). It skips versions that already have a tag. `build.yml` builds every push/PR against JitPack.
+Bump `version` in `build.gradle.kts` and push to `main`. `.github/workflows/release.yml` builds, creates the GitHub release `<version>` with the jar and git-cliff notes (`cliff.toml`), and commits `CHANGELOG.md` (pull afterwards). It skips versions that already have a tag. `build.yml` builds every push/PR against JitPack.
