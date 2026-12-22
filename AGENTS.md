@@ -4,7 +4,7 @@ Badges addon for ZonePractice Pro (ZPP). Players unlock badges from ZPP stats, e
 
 ## Where this repo sits
 
-This repo lives in the workspace folder `ZonePractice-Workspace/ZPP-Badges/`. Every addon is its own private repo in the `ZoneDevelopement` org (this one: `ZoneDevelopement/ZPP-Badges`, branch `main`). The core's gitignored `addons/ZPP-Badges` is a symlink here, so `deployToTestServers` still builds it.
+This repo lives in the workspace folder `ZonePractice-Workspace/ZPP-Badges/`. Every addon is its own private repo in the `ZoneDevelopement` org (this one: `ZoneDevelopement/ZPP-Badges`, branch `main`). Deploy it with the workspace's `deploy-to-server.sh`.
 
 ```
 ZonePractice-Workspace/
@@ -34,7 +34,7 @@ ZonePractice-Workspace/
 
 ## Testing
 
-From the ZPP repo root, `./gradlew deployToTestServers` (or the IntelliJ `26.3_Test` / `1.21.11_Test` run configs) builds ZPP and every addon and copies this addon into `test_servers/*/plugins/ZPP-Badges.jar`. No unit tests; verify = build + manual test on a test server.
+From the workspace root, `./deploy-to-server.sh <version>` (or the IntelliJ `Test <version>` run configs) builds ZPP and every addon and copies this addon into `test_servers/<version>/plugins/ZPP-Badges.jar`. No unit tests; verify = build + manual test on a test server.
 
 ## Layout
 
