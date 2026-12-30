@@ -6,6 +6,16 @@ on:
     paths:
       - build.gradle.kts
   workflow_dispatch:
+    inputs:
+      version_type:
+        description: 'Version type for Modrinth'
+        required: true
+        default: 'release'
+        type: choice
+        options:
+          - release
+          - beta
+          - alpha
 
 permissions:
   contents: write
@@ -17,6 +27,10 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +54,7 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         if: steps.version.outputs.exists == 'false'
 
       - name: Build
@@ -59,11 +73,16 @@ jobs:
 
       - name: Compose release body
         if: steps.version.outputs.exists == 'false'
+        id: notes
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           {
-            cat CHANGES.md
+            if [ -s CHANGES.md ]; then
+              cat CHANGES.md
+            else
+              echo "Release $VERSION"
+            fi
             echo
             echo "## Installation"
             echo
@@ -72,16 +91,46 @@ jobs:
             echo "3. Configure \`plugins/ZPPBadges/config.yml\`, \`badges.yml\` and \`messages.yml\`, then run \`/badges reload\`."
           } > RELEASE_NOTES.md
 
+          delim="EOF_$(openssl rand -hex 8)"
+          {
+            echo "body<<$delim"
+            cat RELEASE_NOTES.md
+            echo "$delim"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Create release
         if: steps.version.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "$VERSION" build/libs/ZPP-Badges-$VERSION.jar \
+          gh release create "$VERSION" "build/libs/ZPP-Badges-$VERSION.jar" \
             --target "$GITHUB_SHA" \
             --title "ZPP-Badges $VERSION" \
             --notes-file RELEASE_NOTES.md
+
+      - name: Publish to Modrinth
+        if: steps.version.outputs.exists == 'false' && env.MODRINTH_TOKEN != ''
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: PmOLDhPI
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-featured: ${{ (inputs.version_type || 'release') == 'release' }}
+          files: build/libs/ZPP-Badges-${{ steps.version.outputs.version }}.jar
+          name: ZPP-Badges ${{ steps.version.outputs.version }}
+          version: ${{ steps.version.outputs.version }}
+          version-type: ${{ inputs.version_type || 'release' }}
+          changelog: ${{ steps.notes.outputs.body }}
+          loaders: |
+            paper
+            purpur
+          game-versions: '>=1.21.11 <=26.4'
+          game-version-filter: none
+          dependencies: |
+            ZonePracticePro(required){modrinth:WzNxcZw4}
+            PlaceholderAPI(optional){modrinth:placeholderapi}
+          retry-attempts: 3
+          retry-delay: 15000
 
       - name: Update CHANGELOG.md
         if: steps.version.outputs.exists == 'false'
